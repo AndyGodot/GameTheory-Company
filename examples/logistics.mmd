@@ -1,0 +1,29 @@
+stateDiagram-v2
+    direction TB
+
+    %% Define the 5 Operational States
+    RESTING : RESTING (RST)
+    IN_MOTION : IN_MOTION (MOT)
+    AT_STOP : AT_STOP (STP)
+    TRANSFERRED : TRANSFERRED (TRF)
+    QUARANTINE : QUARANTINE (QRN)
+
+    %% Initial Entry Point
+    [*] --> RESTING
+
+    %% Standard Operational Flow
+    RESTING --> IN_MOTION : Route load / truck departure
+    IN_MOTION --> AT_STOP : GPS geofence arrival at account
+    AT_STOP --> TRANSFERRED : Delivery confirmation / invoice close
+    TRANSFERRED --> RESTING : Customer accepts / shelves product
+
+    %% Alternate Flows & Returns
+    IN_MOTION --> RESTING : Vehicle returns undelivered
+    AT_STOP --> IN_MOTION : Partial delivery / vehicle departs stop
+    QUARANTINE --> RESTING : Quarantine cleared / returned to stock
+    QUARANTINE --> TRANSFERRED : Quarantined return transferred
+
+    %% Quarantine Triggers (Any state can transition here)
+    RESTING --> QUARANTINE : Damage report / expiry / AI anomaly
+    IN_MOTION --> QUARANTINE : In-transit damage report
+    AT_STOP --> QUARANTINE : Customer rejection / damage at delivery

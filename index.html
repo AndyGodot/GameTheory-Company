@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Process Visualizer — Game Theory &amp; n8n</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Process Visualizer</h1>
+    <div class="header-actions">
+      <select id="example-select">
+        <option value="">Load Example...</option>
+        <option value="logistics" selected>Logistics State Machine</option>
+      </select>
+      <button id="btn-share" title="Copy shareable URL">Share</button>
+      <button id="btn-export" title="Export .mmd file">Export</button>
+      <button id="btn-import" title="Import .mmd file">Import</button>
+      <input type="file" id="file-import" accept=".mmd,.txt" hidden>
+    </div>
+  </header>
+
+  <main>
+    <section id="editor-pane">
+      <div class="pane-header"><span>Mermaid Editor</span></div>
+      <textarea id="mermaid-input" spellcheck="false" placeholder="Enter mermaid stateDiagram-v2 code..."></textarea>
+      <div id="parse-status"></div>
+    </section>
+
+    <section id="right-pane">
+      <div id="preview-pane">
+        <div class="pane-header"><span>Diagram Preview</span></div>
+        <div id="mermaid-preview"></div>
+      </div>
+
+      <div id="analysis-pane">
+        <nav class="tabs">
+          <button class="tab active" data-tab="game-theory">Game Theory</button>
+          <button class="tab" data-tab="category-theory">Category Theory</button>
+          <button class="tab" data-tab="simulation">Simulation</button>
+          <button class="tab" data-tab="n8n">n8n</button>
+          <button class="tab" data-tab="settings">Settings</button>
+        </nav>
+
+        <div class="tab-content active" id="tab-game-theory">
+          <div class="tab-toolbar">
+            <button id="btn-compute-nash">Compute Nash Equilibria</button>
+            <button id="btn-compute-mdp">Solve MDP</button>
+          </div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-subtab="payoffs">Payoff Matrix</button>
+            <button class="sub-tab" data-subtab="nash">Nash Equilibria</button>
+            <button class="sub-tab" data-subtab="mdp">MDP Values</button>
+          </div>
+          <div class="sub-content active" id="subtab-payoffs">
+            <div id="payoff-editor"></div>
+          </div>
+          <div class="sub-content" id="subtab-nash">
+            <div id="nash-results"></div>
+          </div>
+          <div class="sub-content" id="subtab-mdp">
+            <div id="mdp-results"></div>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-category-theory">
+          <div class="tab-toolbar">
+            <button id="btn-verify-composition">Verify Composition</button>
+            <button id="btn-apply-functor">Apply Functor</button>
+          </div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" data-subtab="composition">Composition</button>
+            <button class="sub-tab" data-subtab="functors">Functors</button>
+          </div>
+          <div class="sub-content active" id="subtab-composition">
+            <div id="composition-results"></div>
+          </div>
+          <div class="sub-content" id="subtab-functors">
+            <div class="functor-controls">
+              <select id="functor-select">
+                <option value="logistics-financial">Logistics &rarr; Financial</option>
+                <option value="concrete-abstract">Concrete &rarr; Abstract</option>
+                <option value="custom">Custom Functor...</option>
+              </select>
+            </div>
+            <div id="functor-results"></div>
+            <textarea id="custom-functor-json" hidden placeholder='{"stateMap": {...}, "transitionMap": {...}}'></textarea>
+          </div>
+        </div>
+
+        <div class="tab-content" id="tab-simulation">
+          <div class="tab-toolbar">
+            <label>Iterations: <input type="number" id="sim-iterations" value="10000" min="100" max="1000000"></label>
+            <label>Max Steps: <input type="number" id="sim-max-steps" value="100" min="10" max="10000"></label>
+            <button id="btn-run-sim">Run Simulation</button>
+          </div>
+          <div id="sim-results"></div>
+        </div>
+
+        <div class="tab-content" id="tab-n8n">
+          <div class="tab-toolbar">
+            <button id="btn-n8n-push">Push to n8n</button>
+            <button id="btn-n8n-list">List Workflows</button>
+          </div>
+          <div id="n8n-preview">
+            <h4>Workflow JSON Preview</h4>
+            <pre id="n8n-json"></pre>
+          </div>
+          <div id="n8n-workflow-list"></div>
+          <div id="n8n-status"></div>
+        </div>
+
+        <div class="tab-content" id="tab-settings">
+          <div class="settings-group">
+            <h4>n8n Connection</h4>
+            <label>Base URL: <input type="text" id="setting-n8n-url" value="http://localhost:5678"></label>
+            <label>API Key: <input type="password" id="setting-n8n-key" placeholder="Your n8n API key"></label>
+          </div>
+          <div class="settings-group">
+            <h4>Game Theory Actors</h4>
+            <label>Actors (comma-separated): <input type="text" id="setting-actors" value="Company, Driver, Customer"></label>
+          </div>
+          <div class="settings-group">
+            <h4>MDP Parameters</h4>
+            <label>Discount Factor: <input type="number" id="setting-gamma" value="0.9" min="0" max="1" step="0.05"></label>
+            <label>Convergence Threshold: <input type="number" id="setting-threshold" value="0.001" min="0.0001" max="0.1" step="0.0001"></label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
